@@ -4,15 +4,15 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
     <title>Sands of the Oasis — Ancient Egypt 3D Action Game</title>
-    <script type="module" crossorigin src="./assets/index-CSadCNwa.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BYx8bTDU.css">
+    <script type="module" crossorigin src="./assets/index-Be6TbyP6.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BozqJxgY.css">
   </head>
   <body>
     <div id="stage-wrap">
       <div id="viewport"></div>
       <div id="hurt-vignette"></div>
 
-      <!-- Subtle golden corner emblems echoing the reference video aesthetic -->
+      <!-- Subtle golden corner emblems -->
       <div class="corner-emblem top-left" title="Time & Sun">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <path d="M6 3h12M6 21h12M7 3v3a5 5 0 0 0 5 5 5 5 0 0 0 5-5V3M7 21v-3a5 5 0 0 1 5-5 5 5 0 0 1 5 5v3" />
@@ -31,7 +31,7 @@
           <div id="compass-markers"></div>
         </div>
         <div id="hud-stats">
-          <span id="stat-stage">STAGE <b>1 / 3</b></span>
+          <span id="stat-stage">CITY <b>1 / 3</b></span>
           <span class="sep">◆</span>
           <span id="stat-scarabs">RELICS <b>0 / 8</b></span>
           <span class="sep">◆</span>
@@ -39,21 +39,59 @@
         </div>
       </header>
 
-      <!-- Active Stage Objective Card (shown in Play Mode) -->
+      <!-- Active City & Objectives Tracker Panel (top-left in Play Mode) -->
       <aside id="stage-card" class="hidden">
-        <div id="stage-kicker">STAGE 1 OF 3</div>
-        <div id="stage-title">THE RIDGE TRIAL</div>
-        <div id="stage-goal">Defeat 3 Ridge Scouts &amp; claim 2 Sun Seals to unlock the Oasis Pass.</div>
+        <div id="stage-kicker">CITY 1 OF 3 · STAGE 1</div>
+        <div id="stage-title">DUNE RIDGE OUTPOST</div>
+        <div id="stage-goal">Complete all objectives to open the City Exit Gate!</div>
         <div id="stage-checklist"></div>
+        <div id="gate-status" class="gate-pill locked">🔒 EXIT GATE LOCKED</div>
       </aside>
 
-      <!-- Boss Health Bar (shown when fighting the Warlord Captain in Khemis Village!) -->
+      <!-- Live Objective Minimap (top-right in Play Mode; click or press Tab for Full Map) -->
+      <aside id="minimap-wrap" class="hidden" title="Click or press Tab to open Full Objectives Map">
+        <canvas id="minimap-canvas" width="164" height="164"></canvas>
+        <div id="minimap-caption">
+          <span id="minimap-target">OBJECTIVE RADAR</span>
+          <span class="map-key">TAB · MAP</span>
+        </div>
+      </aside>
+
+      <!-- Expandable Full World Objectives & Cities Map Modal -->
+      <div id="fullmap-modal" class="hidden">
+        <div class="fullmap-card">
+          <div class="fullmap-header">
+            <div>
+              <div class="fullmap-kicker">WORLD OBJECTIVES &amp; CITIES MAP</div>
+              <h2>ANCIENT EGYPT CAMPAIGN ROUTE</h2>
+            </div>
+            <button id="btn-close-map" class="btn">Close (Tab)</button>
+          </div>
+          <div class="fullmap-body">
+            <canvas id="fullmap-canvas" width="380" height="470"></canvas>
+            <div class="fullmap-side">
+              <div id="fullmap-cities"></div>
+              <div class="map-legend">
+                <div><span class="dot player"></span> You (Medjay)</div>
+                <div><span class="dot seal"></span> Stage Seal / Relic</div>
+                <div><span class="dot brazier"></span> Sacred Brazier</div>
+                <div><span class="dot enemy"></span> Enemy / Warlord Boss</div>
+                <div><span class="dot gate-lock"></span> Locked City Gate</div>
+                <div><span class="dot gate-open"></span> Open Gate to Next City</div>
+                <div><span class="dot well"></span> Healing Oasis Fountain</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Boss Health Bar -->
       <div id="boss-hud" class="hidden">
-        <div id="boss-name">WARLORD ANUBIS CAPTAIN · KHEMIS VILLAGE</div>
+        <div id="boss-name">WARLORD ANUBIS CAPTAIN · KHEMIS CITY</div>
         <div class="boss-track"><div id="boss-fill"></div></div>
       </div>
 
-      <!-- Medjay Combat Vitals & Equipped Weapon HUD (shown in Play Mode) -->
+      <!-- Medjay Combat Vitals & Equipped Weapon HUD -->
       <div id="combat-hud" class="hidden">
         <div class="weapon-pill">⚔ BRONZE KHOPESH <span id="combo-badge"></span></div>
         <div class="vital-row">
@@ -78,8 +116,8 @@
       <div id="end-modal" class="hidden">
         <div class="end-card">
           <div id="end-kicker">CAMPAIGN COMPLETE</div>
-          <h2 id="end-title">KHEMIS VILLAGE LIBERATED</h2>
-          <p id="end-desc">You crossed the desert ridge, unlocked the Great Pylon Temple, and defeated the Warlord Captain.</p>
+          <h2 id="end-title">ALL 3 CITIES LIBERATED!</h2>
+          <p id="end-desc">The Grand Pyramid Citadel Gate is open! Explore the desert freely or play again.</p>
           <div class="end-actions">
             <button id="btn-end-continue" class="btn primary">Continue Free Roam</button>
             <button id="btn-end-restart" class="btn">Restart Campaign</button>
@@ -87,7 +125,7 @@
         </div>
       </div>
 
-      <!-- Cinematic Timeline Scrubber (shown in 14s Cinematic Run mode) -->
+      <!-- Cinematic Timeline Scrubber -->
       <div id="cinematic-bar">
         <div class="cinematic-row">
           <span id="shot-label">01 / DUNE ASCENT</span>
@@ -98,7 +136,8 @@
 
       <!-- Bottom Control Pill -->
       <footer id="controls-bar">
-        <button id="btn-mode" class="btn primary">Play Campaign (Sword &amp; Stages)</button>
+        <button id="btn-mode" class="btn primary">Play Campaign (3 Cities)</button>
+        <button id="btn-map" class="btn">Map (Tab)</button>
         <button id="btn-replay" class="btn">14s Cinematic</button>
         <button id="btn-eagle" class="btn">Viewpoint (V)</button>
         <button id="btn-aspect" class="btn">9:16 Frame</button>
@@ -109,12 +148,13 @@
         <span><b>WASD</b> Move</span>
         <span><b>Click / J</b> Khopesh Slash</span>
         <span><b>F</b> Dodge Roll</span>
+        <span><b>Tab</b> Objective Map</span>
         <span><b>Shift</b> Sprint</span>
         <span><b>Space</b> Jump</span>
-        <span><b>Drag / Q·E</b> Camera</span>
+        <span><b>Right-Drag / Q·E</b> Camera</span>
       </div>
 
-      <!-- Touch Controls (shown on coarse pointer / mobile) -->
+      <!-- Touch Controls -->
       <div id="touch-controls">
         <div id="joy-zone"><div id="joy-knob"></div></div>
         <div class="touch-actions">
