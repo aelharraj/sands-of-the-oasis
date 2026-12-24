@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Sands of the Oasis — Ancient Egypt 3D Game</title>
+    <script type="module" crossorigin src="./assets/index-Bw_CsMcs.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-B9i5Ks2G.css">
+  </head>
+  <body>
+    <div id="stage-wrap">
+      <div id="viewport"></div>
+
+      <!-- Subtle golden corner emblems echoing the reference video aesthetic -->
+      <div class="corner-emblem top-left" title="Time & Sun">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+          <path d="M6 3h12M6 21h12M7 3v3a5 5 0 0 0 5 5 5 5 0 0 0 5-5V3M7 21v-3a5 5 0 0 1 5-5 5 5 0 0 1 5 5v3" />
+        </svg>
+      </div>
+      <div class="corner-emblem top-right" title="Compass Star">
+        <svg viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4z" />
+        </svg>
+      </div>
+
+      <!-- AC Origins-style Top Golden Compass Bar -->
+      <header id="compass-hud">
+        <div id="compass-strip">
+          <span class="compass-center-pip"></span>
+          <div id="compass-markers"></div>
+        </div>
+        <div id="hud-stats">
+          <span id="stat-scarabs">SCARABS <b>0 / 7</b></span>
+          <span class="sep">◆</span>
+          <span id="stat-landmarks">LANDMARKS <b>0 / 5</b></span>
+          <span class="sep">◆</span>
+          <span id="mode-badge">CINEMATIC RUN</span>
+        </div>
+      </header>
+
+      <!-- Landmark / Scarab Discovery Toast -->
+      <div id="toast" aria-live="polite">
+        <div id="toast-kicker">DISCOVERED</div>
+        <div id="toast-title"></div>
+      </div>
+
+      <!-- Cinematic Timeline Scrubber (shown in 14s Cinematic Run mode) -->
+      <div id="cinematic-bar">
+        <div class="cinematic-row">
+          <span id="shot-label">01 / DUNE ASCENT</span>
+          <span id="time-readout">0.0s / 14.0s</span>
+        </div>
+        <input id="seek-slider" type="range" min="0" max="14" step="0.02" value="0" />
+      </div>
+
+      <!-- Bottom Control Pill -->
+      <footer id="controls-bar">
+        <button id="btn-mode" class="btn primary">Take Control (Play)</button>
+        <button id="btn-replay" class="btn">14s Cinematic</button>
+        <button id="btn-eagle" class="btn">Viewpoint (V)</button>
+        <button id="btn-aspect" class="btn">9:16 Frame</button>
+        <button id="btn-audio" class="btn">Sound Off (M)</button>
+      </footer>
+
+      <div id="key-hints">
+        <span><b>WASD / Arrows</b> Move</span>
+        <span><b>Shift</b> Sprint</span>
+        <span><b>Space</b> Jump</span>
+        <span><b>Drag / Q·E</b> Camera</span>
+        <span><b>F</b> Roll</span>
+        <span><b>R</b> Slash</span>
+      </div>
+
+      <!-- Touch Controls (shown on coarse pointer / mobile) -->
+      <div id="touch-controls">
+        <div id="joy-zone"><div id="joy-knob"></div></div>
+        <div class="touch-actions">
+          <button id="touch-jump" class="touch-btn">JUMP</button>
+          <button id="touch-sprint" class="touch-btn">SPRINT</button>
+        </div>
+      </div>
+
+      <!-- Loading Overlay -->
+      <div id="loader">
+        <div class="loader-card">
+          <div class="loader-star">✦</div>
+          <h1>SANDS OF THE OASIS</h1>
+          <p id="loader-status">Initializing cinematics-skills engine...</p>
+          <div class="loader-track"><div id="loader-fill"></div></div>
+        </div>
+      </div>
+    </div>
+
+  </body>
+</html>
