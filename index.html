@@ -3,13 +3,14 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-    <title>Sands of the Oasis — Ancient Egypt 3D Game</title>
-    <script type="module" crossorigin src="./assets/index-Bw_CsMcs.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B9i5Ks2G.css">
+    <title>Sands of the Oasis — Ancient Egypt 3D Action Game</title>
+    <script type="module" crossorigin src="./assets/index-CSadCNwa.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BYx8bTDU.css">
   </head>
   <body>
     <div id="stage-wrap">
       <div id="viewport"></div>
+      <div id="hurt-vignette"></div>
 
       <!-- Subtle golden corner emblems echoing the reference video aesthetic -->
       <div class="corner-emblem top-left" title="Time & Sun">
@@ -30,18 +31,60 @@
           <div id="compass-markers"></div>
         </div>
         <div id="hud-stats">
-          <span id="stat-scarabs">SCARABS <b>0 / 7</b></span>
+          <span id="stat-stage">STAGE <b>1 / 3</b></span>
           <span class="sep">◆</span>
-          <span id="stat-landmarks">LANDMARKS <b>0 / 5</b></span>
+          <span id="stat-scarabs">RELICS <b>0 / 8</b></span>
           <span class="sep">◆</span>
           <span id="mode-badge">CINEMATIC RUN</span>
         </div>
       </header>
 
-      <!-- Landmark / Scarab Discovery Toast -->
+      <!-- Active Stage Objective Card (shown in Play Mode) -->
+      <aside id="stage-card" class="hidden">
+        <div id="stage-kicker">STAGE 1 OF 3</div>
+        <div id="stage-title">THE RIDGE TRIAL</div>
+        <div id="stage-goal">Defeat 3 Ridge Scouts &amp; claim 2 Sun Seals to unlock the Oasis Pass.</div>
+        <div id="stage-checklist"></div>
+      </aside>
+
+      <!-- Boss Health Bar (shown when fighting the Warlord Captain in Khemis Village!) -->
+      <div id="boss-hud" class="hidden">
+        <div id="boss-name">WARLORD ANUBIS CAPTAIN · KHEMIS VILLAGE</div>
+        <div class="boss-track"><div id="boss-fill"></div></div>
+      </div>
+
+      <!-- Medjay Combat Vitals & Equipped Weapon HUD (shown in Play Mode) -->
+      <div id="combat-hud" class="hidden">
+        <div class="weapon-pill">⚔ BRONZE KHOPESH <span id="combo-badge"></span></div>
+        <div class="vital-row">
+          <span class="vital-label">HP</span>
+          <div class="vital-track"><div id="hp-fill"></div></div>
+          <span id="hp-val">100</span>
+        </div>
+        <div class="vital-row">
+          <span class="vital-label">ST</span>
+          <div class="vital-track st"><div id="st-fill"></div></div>
+          <span id="st-val">100</span>
+        </div>
+      </div>
+
+      <!-- Discovery / Stage Clear Toast -->
       <div id="toast" aria-live="polite">
         <div id="toast-kicker">DISCOVERED</div>
         <div id="toast-title"></div>
+      </div>
+
+      <!-- Victory / Defeat Modal -->
+      <div id="end-modal" class="hidden">
+        <div class="end-card">
+          <div id="end-kicker">CAMPAIGN COMPLETE</div>
+          <h2 id="end-title">KHEMIS VILLAGE LIBERATED</h2>
+          <p id="end-desc">You crossed the desert ridge, unlocked the Great Pylon Temple, and defeated the Warlord Captain.</p>
+          <div class="end-actions">
+            <button id="btn-end-continue" class="btn primary">Continue Free Roam</button>
+            <button id="btn-end-restart" class="btn">Restart Campaign</button>
+          </div>
+        </div>
       </div>
 
       <!-- Cinematic Timeline Scrubber (shown in 14s Cinematic Run mode) -->
@@ -55,7 +98,7 @@
 
       <!-- Bottom Control Pill -->
       <footer id="controls-bar">
-        <button id="btn-mode" class="btn primary">Take Control (Play)</button>
+        <button id="btn-mode" class="btn primary">Play Campaign (Sword &amp; Stages)</button>
         <button id="btn-replay" class="btn">14s Cinematic</button>
         <button id="btn-eagle" class="btn">Viewpoint (V)</button>
         <button id="btn-aspect" class="btn">9:16 Frame</button>
@@ -63,18 +106,20 @@
       </footer>
 
       <div id="key-hints">
-        <span><b>WASD / Arrows</b> Move</span>
+        <span><b>WASD</b> Move</span>
+        <span><b>Click / J</b> Khopesh Slash</span>
+        <span><b>F</b> Dodge Roll</span>
         <span><b>Shift</b> Sprint</span>
         <span><b>Space</b> Jump</span>
         <span><b>Drag / Q·E</b> Camera</span>
-        <span><b>F</b> Roll</span>
-        <span><b>R</b> Slash</span>
       </div>
 
       <!-- Touch Controls (shown on coarse pointer / mobile) -->
       <div id="touch-controls">
         <div id="joy-zone"><div id="joy-knob"></div></div>
         <div class="touch-actions">
+          <button id="touch-attack" class="touch-btn atk">SLASH</button>
+          <button id="touch-roll" class="touch-btn">ROLL</button>
           <button id="touch-jump" class="touch-btn">JUMP</button>
           <button id="touch-sprint" class="touch-btn">SPRINT</button>
         </div>
