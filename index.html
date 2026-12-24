@@ -2,10 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Sands of the Oasis — Ancient Egypt 3D Action Game</title>
-    <script type="module" crossorigin src="./assets/index-Be6TbyP6.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BozqJxgY.css">
+    <script type="module" crossorigin src="./assets/index-D6mXPwPa.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Dwg7dfkl.css">
   </head>
   <body>
     <div id="stage-wrap">
@@ -24,8 +24,30 @@
         </svg>
       </div>
 
+      <!-- TITLE SCREEN OVERLAY (GAMES_GUIDELINES SK02 Standard Screen) -->
+      <div id="title-modal" class="overlay-modal">
+        <div class="title-card">
+          <div class="title-kicker">DIGIDREAMDEV · CINEMATICS-SKILLS ENGINE</div>
+          <h1>SANDS OF THE OASIS</h1>
+          <p class="title-sub">
+            Cross the golden dunes, explore all of Siwa Oasis, unseal the Great Pylon Temple,
+            and liberate the neighboring city of Khemis beneath the Pyramids.
+          </p>
+          <div class="title-actions">
+            <button id="btn-title-continue" class="btn primary hidden">Continue Saved City</button>
+            <button id="btn-title-play" class="btn primary">Start Campaign (3 Cities)</button>
+            <button id="btn-title-cinematic" class="btn">Watch 14s Cinematic Run</button>
+          </div>
+          <div class="title-secondary">
+            <button id="btn-title-how" class="btn small">How to Play</button>
+            <button id="btn-title-settings" class="btn small">Settings</button>
+            <button id="btn-title-about" class="btn small">About &amp; Credits</button>
+          </div>
+        </div>
+      </div>
+
       <!-- AC Origins-style Top Golden Compass Bar -->
-      <header id="compass-hud">
+      <header id="compass-hud" class="hidden">
         <div id="compass-strip">
           <span class="compass-center-pip"></span>
           <div id="compass-markers"></div>
@@ -35,7 +57,7 @@
           <span class="sep">◆</span>
           <span id="stat-scarabs">RELICS <b>0 / 8</b></span>
           <span class="sep">◆</span>
-          <span id="mode-badge">CINEMATIC RUN</span>
+          <span id="mode-badge">COMBAT PLAY</span>
         </div>
       </header>
 
@@ -48,17 +70,17 @@
         <div id="gate-status" class="gate-pill locked">🔒 EXIT GATE LOCKED</div>
       </aside>
 
-      <!-- Live Objective Minimap (top-right in Play Mode; click or press Tab for Full Map) -->
-      <aside id="minimap-wrap" class="hidden" title="Click or press Tab to open Full Objectives Map">
+      <!-- Live Objective Minimap (top-right in Play Mode) -->
+      <aside id="minimap-wrap" class="hidden" title="Click or press Tab for Full Objectives Map &amp; City Replay">
         <canvas id="minimap-canvas" width="164" height="164"></canvas>
         <div id="minimap-caption">
           <span id="minimap-target">OBJECTIVE RADAR</span>
-          <span class="map-key">TAB · MAP</span>
+          <span class="map-key">TAB</span>
         </div>
       </aside>
 
-      <!-- Expandable Full World Objectives & Cities Map Modal -->
-      <div id="fullmap-modal" class="hidden">
+      <!-- FULL OBJECTIVES & STAGE-SELECT MAP MODAL (GAMES_GUIDELINES Dec 17: replay earned stages from map!) -->
+      <div id="fullmap-modal" class="overlay-modal hidden">
         <div class="fullmap-card">
           <div class="fullmap-header">
             <div>
@@ -72,22 +94,123 @@
             <div class="fullmap-side">
               <div id="fullmap-cities"></div>
               <div class="map-legend">
-                <div><span class="dot player"></span> You (Medjay)</div>
-                <div><span class="dot seal"></span> Stage Seal / Relic</div>
-                <div><span class="dot brazier"></span> Sacred Brazier</div>
-                <div><span class="dot enemy"></span> Enemy / Warlord Boss</div>
-                <div><span class="dot gate-lock"></span> Locked City Gate</div>
-                <div><span class="dot gate-open"></span> Open Gate to Next City</div>
-                <div><span class="dot well"></span> Healing Oasis Fountain</div>
+                <div><span class="dot player"></span> ▲ You (Medjay)</div>
+                <div><span class="dot seal"></span> ◆ Stage Seal / Relic</div>
+                <div><span class="dot brazier"></span> 🔥 Sacred Brazier</div>
+                <div><span class="dot enemy"></span> ⚔ Enemy / Warlord</div>
+                <div><span class="dot gate-lock"></span> 🔒 Locked Gate</div>
+                <div><span class="dot gate-open"></span> 🔓 Open Gate</div>
+                <div><span class="dot well"></span> 💧 Healing Fountain</div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
+      <!-- PAUSE MENU MODAL (GAMES_GUIDELINES SK02 & SK03: Pause + Tab-Hide Auto-Pause) -->
+      <div id="pause-modal" class="overlay-modal hidden">
+        <div class="dialog-card">
+          <div class="dialog-kicker">GAME PAUSED</div>
+          <h2 id="pause-title">SANDS OF THE OASIS</h2>
+          <p id="pause-note" class="dialog-sub">Held controls are cleared safely while paused.</p>
+          <div class="dialog-stack">
+            <button id="btn-pause-resume" class="btn primary">Resume Play (Esc)</button>
+            <button id="btn-pause-map" class="btn">Objectives &amp; Cities Map (Tab)</button>
+            <button id="btn-pause-settings" class="btn">Settings (Audio &amp; Motion)</button>
+            <button id="btn-pause-retry" class="btn">Retry Current City Checkpoint</button>
+            <button id="btn-pause-restart" class="btn">Full Campaign Restart</button>
+            <button id="btn-pause-title" class="btn">Return to Title Screen</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STAGE VICTORY MODAL WITH EXPLICIT "NEXT CITY" BUTTON (GAMES_GUIDELINES Dec 17 Stage Flow!) -->
+      <div id="stage-clear-modal" class="overlay-modal hidden">
+        <div class="dialog-card">
+          <div class="dialog-kicker">CITY GATE UNSEALED</div>
+          <h2 id="clear-title">DUNE RIDGE CLEARED!</h2>
+          <p id="clear-stats" class="dialog-sub">Time: 0.0s · Gate unlocked to the next city.</p>
+          <div class="dialog-stack">
+            <button id="btn-clear-next" class="btn primary">Continue to Next City →</button>
+            <button id="btn-clear-walk" class="btn">Walk Through Open Gate Myself</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SETTINGS MODAL (Separate Music/SFX Volume, Reduced Motion, Camera Sensitivity — SK02 / G07) -->
+      <div id="settings-modal" class="overlay-modal hidden">
+        <div class="dialog-card">
+          <div class="dialog-kicker">ACCESSIBILITY &amp; AUDIO SETTINGS</div>
+          <h2>GAME SETTINGS</h2>
+          <div class="settings-list">
+            <label class="setting-row">
+              <span>Music Volume</span>
+              <input id="set-music" type="range" min="0" max="1" step="0.05" value="0.65" />
+            </label>
+            <label class="setting-row">
+              <span>Effects (SFX) Volume</span>
+              <input id="set-sfx" type="range" min="0" max="1" step="0.05" value="0.85" />
+            </label>
+            <label class="setting-row">
+              <span>Camera Sensitivity</span>
+              <input id="set-sens" type="range" min="0.4" max="2.2" step="0.1" value="1.0" />
+            </label>
+            <label class="setting-toggle">
+              <input id="set-muted" type="checkbox" />
+              <span>Mute All Audio (Silent Play Mode)</span>
+            </label>
+            <label class="setting-toggle">
+              <input id="set-reduced" type="checkbox" />
+              <span>Reduced Motion (No Camera Bob / Soft Effects)</span>
+            </label>
+            <label class="setting-toggle">
+              <input id="set-portrait" type="checkbox" />
+              <span>9:16 Vertical Video Frame</span>
+            </label>
+          </div>
+          <div class="dialog-stack">
+            <button id="btn-close-settings" class="btn primary">Save &amp; Close</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HOW TO PLAY MODAL (SK02 Standard Screen) -->
+      <div id="how-modal" class="overlay-modal hidden">
+        <div class="dialog-card">
+          <div class="dialog-kicker">MEDJAY FIELD GUIDE</div>
+          <h2>HOW TO PLAY</h2>
+          <div class="how-grid">
+            <div><b>Goal:</b> Complete every city's objectives (Sun Seals, Sacred Braziers, Enemies) to unseal its Exit Gate and advance to the next city.</div>
+            <div><b>Desktop Controls:</b> <b>WASD / Arrows</b> Move · <b>Left-Click / J</b> Bronze Khopesh 3-Hit Combo · <b>F</b> Dodge Roll (invincible!) · <b>Space</b> Jump · <b>Shift</b> Sprint · <b>Right-Drag / Q·E</b> Camera · <b>Tab</b> Full Map · <b>Esc</b> Pause.</div>
+            <div><b>Mobile Touch:</b> Left thumb joystick to move · Right buttons for <b>SLASH</b>, <b>ROLL</b>, <b>JUMP</b>, <b>SPRINT</b> · Tap Minimap for Full Map.</div>
+            <div><b>Tips:</b> Watch for the bright <b>◆ warning flash</b> above enemies before they strike — press <b>F</b> to roll through! Visit blue <b>Oasis Fountains</b> to restore full HP.</div>
+          </div>
+          <div class="dialog-stack">
+            <button id="btn-close-how" class="btn primary">Got It</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ABOUT & CREDITS MODAL (GAMES_GUIDELINES Dec 19 & §15.7) -->
+      <div id="about-modal" class="overlay-modal hidden">
+        <div class="dialog-card">
+          <div class="dialog-kicker">ABOUT &amp; THIRD-PARTY NOTICES</div>
+          <h2>SANDS OF THE OASIS v1.3</h2>
+          <div class="how-grid">
+            <div><b>Studio:</b> DigiDreamDev · Built with <code>aelharraj/cinematics-skills</code> &amp; <code>GAMES_GUIDELINES</code> v1.3.</div>
+            <div><b>3D Engine:</b> Three.js (MIT) + Vite (MIT). Non-graphic family-friendly combat (no blood). Offline-ready local save.</div>
+            <div><b>CC0 Assets (SHA-256 Verified):</b> Quaternius (KnightCharacter, ShortSword, PalmTree 1–4, Bushes, Grass, Rocks — CC0-1.0); Poly Haven (Industrial Sunset HDRI, Rock Face 03 — CC0-1.0).</div>
+            <div><b>Audio:</b> Original Hijaz D oud &amp; drum score synthesized via <code>engine/score.py</code> + real-time Web Audio SFX.</div>
+          </div>
+          <div class="dialog-stack">
+            <button id="btn-close-about" class="btn primary">Close</button>
+          </div>
+        </div>
+      </div>
+
       <!-- Boss Health Bar -->
       <div id="boss-hud" class="hidden">
-        <div id="boss-name">WARLORD ANUBIS CAPTAIN · KHEMIS CITY</div>
+        <div id="boss-name">☠ WARLORD ANUBIS CAPTAIN · KHEMIS CITY</div>
         <div class="boss-track"><div id="boss-fill"></div></div>
       </div>
 
@@ -112,21 +235,22 @@
         <div id="toast-title"></div>
       </div>
 
-      <!-- Victory / Defeat Modal -->
-      <div id="end-modal" class="hidden">
-        <div class="end-card">
-          <div id="end-kicker">CAMPAIGN COMPLETE</div>
+      <!-- Campaign Victory / Defeat Modal -->
+      <div id="end-modal" class="overlay-modal hidden">
+        <div class="dialog-card">
+          <div id="end-kicker" class="dialog-kicker">CAMPAIGN COMPLETE</div>
           <h2 id="end-title">ALL 3 CITIES LIBERATED!</h2>
-          <p id="end-desc">The Grand Pyramid Citadel Gate is open! Explore the desert freely or play again.</p>
-          <div class="end-actions">
-            <button id="btn-end-continue" class="btn primary">Continue Free Roam</button>
-            <button id="btn-end-restart" class="btn">Restart Campaign</button>
+          <p id="end-desc" class="dialog-sub">The Grand Pyramid Citadel Gate is open! Explore freely or replay any city from the Map.</p>
+          <div class="dialog-stack">
+            <button id="btn-end-primary" class="btn primary">Continue Free Roam</button>
+            <button id="btn-end-map" class="btn">Open Cities Map (Replay)</button>
+            <button id="btn-end-restart" class="btn">Full Campaign Restart</button>
           </div>
         </div>
       </div>
 
       <!-- Cinematic Timeline Scrubber -->
-      <div id="cinematic-bar">
+      <div id="cinematic-bar" class="hidden">
         <div class="cinematic-row">
           <span id="shot-label">01 / DUNE ASCENT</span>
           <span id="time-readout">0.0s / 14.0s</span>
@@ -135,26 +259,26 @@
       </div>
 
       <!-- Bottom Control Pill -->
-      <footer id="controls-bar">
-        <button id="btn-mode" class="btn primary">Play Campaign (3 Cities)</button>
+      <footer id="controls-bar" class="hidden">
+        <button id="btn-pause" class="btn">Pause (Esc)</button>
         <button id="btn-map" class="btn">Map (Tab)</button>
+        <button id="btn-mode" class="btn primary">Play Campaign</button>
         <button id="btn-replay" class="btn">14s Cinematic</button>
         <button id="btn-eagle" class="btn">Viewpoint (V)</button>
-        <button id="btn-aspect" class="btn">9:16 Frame</button>
-        <button id="btn-audio" class="btn">Sound Off (M)</button>
+        <button id="btn-audio" class="btn">Sound (M)</button>
       </footer>
 
-      <div id="key-hints">
+      <div id="key-hints" class="hidden">
         <span><b>WASD</b> Move</span>
-        <span><b>Click / J</b> Khopesh Slash</span>
-        <span><b>F</b> Dodge Roll</span>
-        <span><b>Tab</b> Objective Map</span>
+        <span><b>Click / J</b> Slash</span>
+        <span><b>F</b> Roll</span>
+        <span><b>Tab</b> Map</span>
+        <span><b>Esc</b> Pause</span>
         <span><b>Shift</b> Sprint</span>
         <span><b>Space</b> Jump</span>
-        <span><b>Right-Drag / Q·E</b> Camera</span>
       </div>
 
-      <!-- Touch Controls -->
+      <!-- Mobile Touch Controls -->
       <div id="touch-controls">
         <div id="joy-zone"><div id="joy-knob"></div></div>
         <div class="touch-actions">
